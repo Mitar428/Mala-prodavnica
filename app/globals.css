@@ -1,26 +1,148 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --boja: #2563eb;
+  --boja-tamna: #1d4ed8;
+  --tamna: #111827;
+  --siva: #6b7280;
+  --linija: #e5e7eb;
+  --pozadina: #ffffff;
+  --svetla: #f3f4f6;
+  --popust: #dc2626;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--pozadina);
+  color: var(--tamna);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+.sadrzaj { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* Zaglavlje i podnožje */
+.zaglavlje { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--linija); }
+.zaglavlje-red { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+.logo { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.logo span { color: var(--boja); }
+.mala-napomena { font-size: 13px; color: var(--siva); }
+.podnozje { margin-top: 80px; padding: 32px 24px; text-align: center; font-size: 14px; color: var(--siva); background: var(--svetla); }
+
+/* Baner i pretraga */
+.baner { background: var(--svetla); border-radius: 20px; padding: 48px 40px; margin: 24px 0; }
+.baner h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.baner p { margin-top: 10px; font-size: 17px; color: var(--siva); }
+.forma { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; max-width: 720px; }
+.forma input, .forma select { padding: 13px 16px; border: 1px solid var(--linija); border-radius: 10px; font-size: 15px; font-family: inherit; color: var(--tamna); background: #fff; outline: none; }
+.forma input { flex: 1; min-width: 200px; }
+.forma input:focus, .forma select:focus { border-color: var(--boja); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+.dugme { padding: 13px 26px; border: none; border-radius: 10px; background: var(--boja); color: #fff; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; }
+.dugme:hover { background: var(--boja-tamna); }
+
+/* Kategorije */
+.kategorije { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.pilula { padding: 7px 14px; border-radius: 8px; background: var(--svetla); font-size: 14px; font-weight: 500; text-transform: capitalize; transition: all 0.15s; }
+.pilula:hover { background: #dbeafe; color: var(--boja-tamna); }
+.pilula.aktivna { background: var(--boja); color: #fff; }
+
+.rezultati { margin-bottom: 16px; color: var(--siva); }
+.rezultati strong { color: var(--tamna); }
+.prazno { padding: 56px 24px; text-align: center; color: var(--siva); background: var(--svetla); border-radius: 16px; }
+.prazno strong { color: var(--tamna); font-size: 18px; }
+
+/* Mreža i kartica */
+.mreza { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+.kartica { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linija); border-radius: 14px; overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s; }
+.kartica:hover { border-color: #bfdbfe; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08); }
+.kartica-slika { position: relative; overflow: hidden; background: var(--svetla); }
+.slika-kartice { display: block; width: 100%; height: 230px; object-fit: contain; padding: 16px; transition: transform 0.35s; }
+.kartica:hover .slika-kartice { transform: scale(1.08); }
+.znacka { position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--popust); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.kartica-telo { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 14px 16px 16px; }
+.kategorija { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--siva); }
+.kartica-naslov { font-size: 15px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kartica-dno { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: 12px; }
+.cene { display: flex; flex-direction: column; line-height: 1.2; }
+.cena { font-size: 19px; font-weight: 800; }
+.stara { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
+.ocena { font-size: 13px; font-weight: 600; color: #b45309; }
+
+/* Stranica proizvoda */
+.nazad { display: inline-block; margin-top: 28px; font-size: 14px; font-weight: 600; color: var(--boja); }
+.nazad:hover { text-decoration: underline; }
+.proizvod-kutija { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px; margin-top: 20px; align-items: start; }
+.proizvod-naslov { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin-top: 6px; }
+.cene-red { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.nova-cena { font-size: 36px; font-weight: 800; }
+.stara-cena { font-size: 18px; color: #9ca3af; text-decoration: line-through; }
+.popust { background: var(--popust); color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 14px; font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font-size: 14px; color: var(--siva); }
+.opis { margin-top: 22px; line-height: 1.7; color: #374151; font-size: 16px; }
+.recenzije-naslov { margin: 56px 0 16px; font-size: 24px; font-weight: 800; }
+.recenzije { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.recenzija { background: var(--svetla); border-radius: 14px; padding: 18px; }
+.recenzija p:nth-child(2) { margin-top: 6px; }
+.recenzija .autor { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--siva); }
+
+/* Galerija */
+.galerija-velika { width: 100%; height: 440px; object-fit: contain; background: var(--svetla); border-radius: 16px; }
+.slicice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.slicica { padding: 3px; border: 2px solid transparent; border-radius: 10px; background: var(--svetla); cursor: pointer; }
+.slicica:hover { border-color: #bfdbfe; }
+.slicica.aktivna { border-color: var(--boja); }
+.slicica-slika { display: block; width: 60px; height: 60px; object-fit: contain; }
+
+/* Stanja */
+.poruka { padding: 96px 0; text-align: center; }
+.poruka h1 { font-size: 30px; font-weight: 800; }
+.poruka p { margin-top: 8px; color: var(--siva); }
+.poruka a { display: inline-block; margin-top: 20px; color: var(--boja); font-weight: 600; }
+
+/* Telefon: dve kolone */
+@media (max-width: 640px) {
+  .sadrzaj { padding: 0 16px; }
+  .baner { padding: 32px 20px; }
+  .baner h1 { font-size: 28px; }
+  .mala-napomena { display: none; }
+  .mreza { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .slika-kartice { height: 150px; }
+  .kartica-telo { padding: 10px 12px 12px; }
+  .cena { font-size: 16px; }
+  .proizvod-naslov { font-size: 26px; }
+  .galerija-velika { height: 300px; }
+}
+
+/* Manje kartice, jedna pored druge */
+.mreza {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kartica { min-width: 0; border-radius: 12px; }
+.slika-kartice { max-width: 100%; height: 150px; padding: 10px; }
+.kartica-telo { padding: 10px 12px 12px; gap: 2px; }
+.kategorija { font-size: 10px; }
+.kartica-naslov { font-size: 13px; }
+.cena { font-size: 15px; }
+.stara { font-size: 11px; }
+.ocena { font-size: 12px; }
+.znacka { top: 8px; left: 8px; font-size: 10px; padding: 2px 7px; }
+
+@media (max-width: 1100px) {
+  .mreza { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 800px) {
+  .mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+}
+
+@media (max-width: 560px) {
+  .mreza { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
