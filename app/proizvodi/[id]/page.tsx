@@ -1,69 +1,112 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import Galerija from "@/components/Galerija";
-import { cenaSaPopustom, dohvatiProizvod } from "@/lib/api";
+import ProizvodKartica from "@/components/proizvodiKartica";
+import {
+  dohvatiKategorije,
+  dohvatiProizvode,
+  dohvatiProizvodeKategorije,
+  pretraziProizvode,
+  sortiraj,
+} from "@/lib/api";
 
-export default async function StranicaProizvoda({
-  params,
+type Parametri = {
+  q?: string;
+  category?: string;
+  sort?: string;
+};
+
+function napraviUrl(parametri: Parametri): string {
+  const p = new URLSearchParams();
+  if (parametri.q) p.set("q", parametri.q);
+  if (parametri.category) p.set("category", parametri.category);
+  if (parametri.sort) p.set("sort", parametri.sort);
+  const tekst = p.toString();
+  return tekst ? `/?${tekst}` : "/";
+}
+
+export default async function Home({
+  searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  searchParams: Promise<Parametri>;
 }) {
-  const { id } = await params;
-  const brojId = Number(id);
+  const { q, category, sort } = await searchParams;
 
-  if (Number.isNaN(brojId)) {
-    notFound();
-  }
+  const [kategorije, osnovni] = await Promise.all([
+    dohvatiKategorije(),
+    q
+      ? pretraziProizvode(q)
+      : category
+        ? dohvatiProizvodeKategorije(category)
+        : dohvatiProizvode(),
+  ]);
 
-  const proizvod = await dohvatiProizvod(brojId);
-
-  if (!proizvod) {
-    notFound();
-  }
-
-  const novaCena = cenaSaPopustom(proizvod.price, proizvod.discountPercentage);
+  const filtrirani =
+    q && category ? osnovni.filter((p) => p.category === category) : osnovni;
+  const proizvodi = sortiraj(filtrirani, sort);
 
   return (
     <main className="mx-auto max-w-6xl p-6">
-      <Link href="/" className="text-blue-600 hover:underline">
-        &lt; Nazad na listu
-      </Link>
+      <h1 className="mb-6 text-3xl font-bold">Mala prodavnica</h1>
 
-      <div className="mt-4 grid gap-8 md:grid-cols-2">
-        <Galerija slike={proizvod.images} naslov={proizvod.title} />
+      <form action="/" method="GET" className="mb-4 flex flex-wrap gap-2">
+        <input
+          type="text"
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Pretraži proizvode..."
+          className="flex-1 rounded border px-3 py-2"
+        />
+        {category && <input type="hidden" name="category" value={category} />}
+        <select
+          name="sort"
+          defaultValue={sort ?? ""}
+          className="rounded border px-3 py-2"
+        >
+          <option value="">Sortiraj</option>
+          <option value="price-asc">Cena rastuće</option>
+          <option value="price-desc">Cena opadajuće</option>
+          <option value="rating-desc">Ocena</option>
+        </select>
+        <button
+          type="submit"
+          className="rounded bg-black px-4 py-2 text-white"
+        >
+          Traži
+        </button>
+      </form>
 
-        <div>
-          <h1 className="text-3xl font-bold">{proizvod.title}</h1>
-          <p className="text-gray-500">
-            {proizvod.brand ? `${proizvod.brand}, ` : ""}
-            {proizvod.category}
-          </p>
-          <p className="mt-4">
-            <span className="text-gray-500 line-through">
-              ${proizvod.price.toFixed(2)}
-            </span>{" "}
-            <span className="text-sm text-red-600">
-              -{proizvod.discountPercentage}%
-            </span>
-          </p>
-          <p className="text-2xl font-bold">${novaCena.toFixed(2)}</p>
-          <p className="mt-2">
-            Ocena: {proizvod.rating} | Na stanju: {proizvod.stock}
-          </p>
-          <p className="mt-4">{proizvod.description}</p>
-        </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link
+          href={napraviUrl({ q, sort })}
+          className={`rounded border px-3 py-1 text-sm ${
+            !category ? "bg-black text-white" : ""
+          }`}
+        >
+          Sve
+        </Link>
+        {kategorije.map((k) => (
+          <Link
+            key={k.slug}
+            href={napraviUrl({ q, sort, category: k.slug })}
+            className={`rounded border px-3 py-1 text-sm ${
+              category === k.slug ? "bg-black text-white" : ""
+            }`}
+          >
+            {k.name}
+          </Link>
+        ))}
       </div>
 
-      <section className="mt-8">
-        <h2 className="mb-2 text-xl font-semibold">Recenzije</h2>
-        <ul className="space-y-2">
-          {proizvod.reviews.slice(0, 3).map((r, i) => (
-            <li key={i}>
-              <strong>{r.reviewerName}</strong>: {r.comment} ({r.rating}/5)
-            </li>
+      {q && <p className="mb-4">Rezultati za: {q}</p>}
+
+      {proizvodi.length === 0 ? (
+        <p>Nema rezultata.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {proizvodi.map((proizvod) => (
+            <ProizvodKartica key={proizvod.id} proizvod={proizvod} />
           ))}
-        </ul>
-      </section>
+        </div>
+      )}
     </main>
   );
 }
